@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kantin Digital Sekolah</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan Lucide Icons untuk ikon -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Font kustom untuk tampilan yang lebih menarik */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Sembunyikan panah di input number */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Toast Notification Styling */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease-in-out;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.success { background-color: #28a745; }
+        .toast.error { background-color: #dc3545; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div id="app-container">
+
+        <!-- =================================================================== -->
+        <!-- ======================= LAYAR LOGIN =============================== -->
+        <!-- =================================================================== -->
+        <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-500 to-indigo-600">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 space-y-6 transform transition-all hover:scale-105 duration-300">
+                <div class="text-center">
+                    <h1 class="text-3xl font-bold text-gray-900">Kantin Digital</h1>
+                    <p class="text-gray-500 mt-2">Silakan login untuk melanjutkan</p>
+                </div>
+                
+                <!-- Form Login -->
+                <div class="space-y-4">
+                    <div>
+                        <label for="role" class="text-sm font-medium text-gray-700">Login sebagai:</label>
+                        <select id="role" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                            <option value="siswa">Siswa</option>
+                            <option value="pedagang">Pedagang</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="username" class="text-sm font-medium text-gray-700">Username</label>
+                        <input type="text" id="username" value="" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" placeholder="contoh: budi123">
+                    </div>
+                     <div>
+                        <label for="password" class="text-sm font-medium text-gray-700">Password</label>
+                        <div class="relative">
+                            <input type="password" id="password" value="" class="mt-1 w-full p-3 pr-10 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" placeholder="********">
+                             <button type="button" class="absolute inset-y-0 right-0 flex items-center pr-3 password-toggle" data-target="password">
+                                <i data-lucide="eye" class="h-5 w-5 text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="login-error" class="text-red-500 text-sm text-center hidden">Username atau password tidak boleh kosong.</p>
+
+                <button id="login-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 ease-in-out transform hover:-translate-y-1">
+                    Login
+                </button>
+
+                <p class="text-center text-sm text-gray-600 pt-4">
+                    Belum punya akun? <a href="#" id="go-to-register-btn" class="font-medium text-blue-600 hover:underline">Daftar di sini</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ======================= LAYAR DAFTAR ============================== -->
+        <!-- =================================================================== -->
+        <div id="register-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-green-400 to-teal-500">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 space-y-6">
+                <div class="text-center">
+                    <h1 class="text-3xl font-bold text-gray-900">Daftar Akun Baru</h1>
+                    <p class="text-gray-500 mt-2">Buat akun Anda untuk memulai</p>
+                </div>
+                
+                <!-- Form Daftar -->
+                <form id="register-form" class="space-y-4">
+                    <div>
+                        <label for="register-role" class="text-sm font-medium text-gray-700">Daftar sebagai:</label>
+                        <select id="register-role" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition">
+                            <option value="siswa">Siswa</option>
+                            <option value="pedagang">Pedagang</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                     <div>
+                        <label for="register-fullname" class="text-sm font-medium text-gray-700">Nama Lengkap</label>
+                        <input type="text" id="register-fullname" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" placeholder="Masukkan nama lengkap Anda">
+                    </div>
+                    <!-- Bidang Kontekstual untuk Siswa -->
+                    <div id="nis-field">
+                         <label for="register-nis" class="text-sm font-medium text-gray-700">Nomor Induk Siswa (NIS)</label>
+                        <input type="text" id="register-nis" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" placeholder="Contoh: 12345">
+                    </div>
+                    <!-- Bidang Kontekstual untuk Pedagang -->
+                    <div id="nama-toko-field" class="hidden">
+                         <label for="register-namatoko" class="text-sm font-medium text-gray-700">Nama Toko / Warung</label>
+                        <input type="text" id="register-namatoko" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" placeholder="Contoh: Warung Bu Siti">
+                    </div>
+                    <div>
+                        <label for="register-username" class="text-sm font-medium text-gray-700">Username</label>
+                        <input type="text" id="register-username" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" placeholder="Buat username unik">
+                    </div>
+                    <div>
+                        <label for="register-password" class="text-sm font-medium text-gray-700">Password</label>
+                        <div class="relative">
+                            <input type="password" id="register-password" class="mt-1 w-full p-3 pr-10 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" placeholder="Minimal 6 karakter">
+                             <button type="button" class="absolute inset-y-0 right-0 flex items-center pr-3 password-toggle" data-target="register-password">
+                                <i data-lucide="eye" class="h-5 w-5 text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="register-confirm-password" class="text-sm font-medium text-gray-700">Konfirmasi Password</label>
+                        <div class="relative">
+                           <input type="password" id="register-confirm-password" class="mt-1 w-full p-3 pr-10 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" placeholder="Ulangi password">
+                           <button type="button" class="absolute inset-y-0 right-0 flex items-center pr-3 password-toggle" data-target="register-confirm-password">
+                                <i data-lucide="eye" class="h-5 w-5 text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <p id="register-error" class="text-red-500 text-sm text-center hidden">Pastikan semua field diisi dan password cocok.</p>
+                <p id="register-success" class="text-green-500 text-sm text-center hidden">Pendaftaran berhasil! Anda akan dialihkan ke halaman login.</p>
+
+                <button id="register-btn" class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 transition-all duration-300">
+                    Daftar
+                </button>
+
+                <p class="text-center text-sm text-gray-600 pt-4">
+                    Sudah punya akun? <a href="#" id="back-to-login-btn" class="font-medium text-blue-600 hover:underline">Login di sini</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ===================== DASBOR ADMIN ================================ -->
+        <!-- =================================================================== -->
+        <div id="admin-dashboard" class="hidden">
+            <header class="bg-white shadow-md sticky top-0 z-10">
+                <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">Dashboard Admin</h1>
+                    <button class="logout-btn bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition flex items-center gap-2">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        Logout
+                    </button>
+                </div>
+            </header>
+            <main class="container mx-auto p-6 space-y-6">
+                <!-- Ringkasan Statistik -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500">Total Pedagang</p>
+                            <p id="admin-total-pedagang" class="text-3xl font-bold">0</p>
+                        </div>
+                        <div class="bg-blue-100 text-blue-600 p-3 rounded-full">
+                            <i data-lucide="store" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500">Total Siswa</p>
+                            <p id="admin-total-siswa" class="text-3xl font-bold">0</p>
+                        </div>
+                        <div class="bg-green-100 text-green-600 p-3 rounded-full">
+                            <i data-lucide="users" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500">Transaksi Hari Ini</p>
+                            <p id="admin-total-transaksi" class="text-3xl font-bold">0</p>
+                        </div>
+                        <div class="bg-yellow-100 text-yellow-600 p-3 rounded-full">
+                            <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                     <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500">Total Pendapatan</p>
+                            <p id="admin-total-pendapatan" class="text-3xl font-bold">Rp 0</p>
+                        </div>
+                        <div class="bg-purple-100 text-purple-600 p-3 rounded-full">
+                            <i data-lucide="wallet" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manajemen Pengguna -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4">Manajemen Pengguna</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="p-4 font-semibold">Nama</th>
+                                    <th class="p-4 font-semibold">Peran</th>
+                                    <th class="p-4 font-semibold">Status</th>
+                                    <th class="p-4 font-semibold">Tanggal Bergabung</th>
+                                    <th class="p-4 font-semibold">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-user-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Riwayat Transaksi Global -->
+                 <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4">Riwayat Transaksi Global</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="p-4 font-semibold">ID Transaksi</th>
+                                    <th class="p-4 font-semibold">Siswa</th>
+                                    <th class="p-4 font-semibold">Total</th>
+                                    <th class="p-4 font-semibold">Tanggal</th>
+                                    <th class="p-4 font-semibold">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-transactions-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ===================== DASBOR PEDAGANG ============================= -->
+        <!-- =================================================================== -->
+        <div id="pedagang-dashboard" class="hidden">
+            <header class="bg-white shadow-md sticky top-0 z-10">
+                <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">Dasbor Pedagang</h1>
+                    <button class="logout-btn bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition flex items-center gap-2">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        Logout
+                    </button>
+                </div>
+            </header>
+             <main class="container mx-auto p-6 space-y-6">
+                <!-- Ringkasan Statistik Pedagang -->
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <p class="text-gray-500">Pesanan Hari Ini</p>
+                        <p id="pedagang-pesanan-baru" class="text-3xl font-bold">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <p class="text-gray-500">Pendapatan Hari Ini</p>
+                        <p id="pedagang-pendapatan-hari-ini" class="text-3xl font-bold">Rp 0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <p class="text-gray-500">Menu Paling Laris</p>
+                        <input type="text" id="pedagang-menu-laris" value="-" class="text-3xl font-bold bg-transparent w-full border-0 p-0 focus:ring-0" readonly>
+                    </div>
+                </div>
+                
+                <!-- Manajemen Menu -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Manajemen Menu</h2>
+                        <button id="add-menu-btn" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Tambah Menu
+                        </button>
+                    </div>
+                    <div id="menu-list-container" class="space-y-4"></div>
+                </div>
+
+                <!-- Riwayat Penjualan -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4">Riwayat Penjualan</h2>
+                    <div id="pedagang-transactions-list" class="space-y-4 max-h-96 overflow-y-auto pr-2"></div>
+                </div>
+            </main>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ===================== DASBOR SISWA ================================ -->
+        <!-- =================================================================== -->
+        <div id="siswa-dashboard" class="hidden">
+             <header class="bg-white shadow-md sticky top-0 z-10">
+                <div class="container mx-auto px-6 py-4 flex flex-wrap gap-4 justify-between items-center">
+                    <div class="flex-grow">
+                        <h1 id="siswa-welcome-message" class="text-xl md:text-2xl font-bold text-gray-800">Selamat Datang!</h1>
+                        <p id="siswa-saldo-display" class="text-sm text-green-600 font-semibold">Saldo: Rp 0</p>
+                    </div>
+                    <div class="flex items-center gap-2 md:gap-4">
+                         <button id="isi-saldo-btn" class="bg-green-500 text-white px-3 py-2 rounded-lg hover:bg-green-600 transition flex items-center gap-2 text-sm">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Isi Saldo</span>
+                        </button>
+                        <button id="history-btn" class="bg-gray-500 text-white px-3 py-2 rounded-lg hover:bg-gray-600 transition flex items-center gap-2 text-sm">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                             <span class="hidden sm:inline">Riwayat</span>
+                        </button>
+                        <button id="cart-btn" class="relative bg-blue-500 text-white p-3 rounded-full hover:bg-blue-600 transition">
+                            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                            <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center border-2 border-white">0</span>
+                        </button>
+                        <button class="logout-btn bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 transition flex items-center gap-2 text-sm">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <main class="container mx-auto p-6">
+                <div class="mb-6">
+                    <input type="text" placeholder="Cari makanan atau minuman..." class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <!-- Daftar Menu -->
+                <div id="siswa-menu-container" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+                 <div id="no-menu-info" class="text-center p-10">
+                    <i data-lucide="utensils-crossed" class="w-16 h-16 mx-auto text-gray-300"></i>
+                    <p class="text-gray-500 mt-4">Belum ada menu yang tersedia dari pedagang.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ======================= MODALS ==================================== -->
+    <!-- =================================================================== -->
+
+    <!-- Modal Tambah Menu -->
+    <div id="add-menu-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-lg space-y-4 transform transition-all scale-95 opacity-0" id="add-menu-modal-content">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold">Tambah Menu Baru</h2>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-800 p-1 rounded-full hover:bg-gray-200" data-modal="add-menu-modal">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="add-menu-form" class="space-y-4">
+                <div>
+                    <label for="menu-name" class="text-sm font-medium text-gray-700">Nama Menu</label>
+                    <input type="text" id="menu-name" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" required placeholder="Contoh: Cimol Keju">
+                </div>
+                <div>
+                    <label for="menu-price" class="text-sm font-medium text-gray-700">Harga (Rp)</label>
+                    <input type="number" id="menu-price" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" required placeholder="Contoh: 10000">
+                </div>
+                <div class="flex justify-end gap-4 pt-4">
+                    <button type="button" class="cancel-btn px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition" data-modal="add-menu-modal">Batal</button>
+                    <button type="submit" class="px-6 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">Simpan Menu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Isi Saldo -->
+    <div id="isi-saldo-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm space-y-4 transform transition-all scale-95 opacity-0" id="isi-saldo-modal-content">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold">Isi Saldo</h2>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-800 p-1 rounded-full hover:bg-gray-200" data-modal="isi-saldo-modal">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="isi-saldo-form" class="space-y-4">
+                <div>
+                    <label for="saldo-amount" class="text-sm font-medium text-gray-700">Jumlah (Rp)</label>
+                    <input type="number" id="saldo-amount" class="mt-1 w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" required placeholder="Contoh: 50000" min="1000">
+                </div>
+                <div class="flex justify-end gap-4 pt-4">
+                    <button type="button" class="cancel-btn px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition" data-modal="isi-saldo-modal">Batal</button>
+                    <button type="submit" class="px-6 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">Tambah Saldo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal Keranjang Belanja -->
+    <div id="cart-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-lg space-y-4 transform transition-all scale-95 opacity-0" id="cart-modal-content">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="shopping-cart"></i> Keranjang Anda</h2>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-800 p-1 rounded-full hover:bg-gray-200" data-modal="cart-modal">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="cart-items-container" class="max-h-64 overflow-y-auto space-y-3 pr-2"></div>
+            <div class="border-t pt-4 space-y-2">
+                 <div class="flex justify-between font-semibold">
+                    <span>Total</span>
+                    <span id="cart-total">Rp 0</span>
+                </div>
+                 <p id="saldo-not-enough" class="text-red-500 text-sm text-center hidden">Saldo Anda tidak mencukupi untuk transaksi ini.</p>
+            </div>
+            <div class="flex justify-end gap-4 pt-4">
+                <button type="button" class="cancel-btn px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition" data-modal="cart-modal">Tutup</button>
+                <button type="button" id="checkout-btn" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed">Bayar Sekarang</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Riwayat Pesanan Siswa -->
+    <div id="history-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl space-y-4 transform transition-all scale-95 opacity-0" id="history-modal-content">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="history"></i> Riwayat Pesanan Anda</h2>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-800 p-1 rounded-full hover:bg-gray-200" data-modal="history-modal">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="history-items-container" class="max-h-96 overflow-y-auto space-y-4 pr-2"></div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus -->
+    <div id="delete-confirm-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm space-y-4 text-center transform transition-all scale-95 opacity-0" id="delete-modal-content">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                <i data-lucide="trash-2" class="h-6 w-6 text-red-600"></i>
+            </div>
+            <h3 class="text-lg font-medium leading-6 text-gray-900">Hapus Menu</h3>
+            <p class="text-sm text-gray-500">Apakah Anda yakin ingin menghapus menu ini? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex justify-center gap-4 pt-4">
+                <button type="button" class="cancel-btn px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition" data-modal="delete-confirm-modal">Batal</button>
+                <button type="button" id="confirm-delete-btn" class="px-6 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =================================================================== -->
+    <!-- ======================= LOGIKA JAVASCRIPT ========================= -->
+    <!-- =================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- "Database" Global ---
+            let userData = {}; // Menyimpan semua data pengguna
+            let menuData = {}; // Menyimpan semua menu, dipisahkan per pedagang
+            let transactions = []; // Menyimpan semua transaksi
+            let currentUser = null; // Menyimpan info pengguna yang sedang login
+            let cart = []; // Keranjang belanja siswa
+
+            // --- Pemilihan Elemen DOM ---
+            const allScreens = document.querySelectorAll('#app-container > div');
+            
+            // Login & Daftar
+            const loginBtn = document.getElementById('login-btn');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const roleSelect = document.getElementById('role');
+            const loginError = document.getElementById('login-error');
+            const goToRegisterBtn = document.getElementById('go-to-register-btn');
+            const backToLoginBtn = document.getElementById('back-to-login-btn');
+            const registerBtn = document.getElementById('register-btn');
+            const registerForm = document.getElementById('register-form');
+            const registerRoleSelect = document.getElementById('register-role');
+            const registerFullNameInput = document.getElementById('register-fullname');
+            const registerNisInput = document.getElementById('register-nis');
+            const registerNamaTokoInput = document.getElementById('register-namatoko');
+            const registerUsernameInput = document.getElementById('register-username');
+            const registerPasswordInput = document.getElementById('register-password');
+            const registerConfirmPasswordInput = document.getElementById('register-confirm-password');
+            const nisField = document.getElementById('nis-field');
+            const namaTokoField = document.getElementById('nama-toko-field');
+            const registerError = document.getElementById('register-error');
+            const registerSuccess = document.getElementById('register-success');
+            const passwordToggles = document.querySelectorAll('.password-toggle');
+            
+            // Dasbor
+            const logoutBtns = document.querySelectorAll('.logout-btn');
+
+            // Dasbor Admin
+            const adminTotalPedagang = document.getElementById('admin-total-pedagang');
+            const adminTotalSiswa = document.getElementById('admin-total-siswa');
+            const adminUserTableBody = document.getElementById('admin-user-table-body');
+            const adminTotalTransaksi = document.getElementById('admin-total-transaksi');
+            const adminTotalPendapatan = document.getElementById('admin-total-pendapatan');
+            const adminTransactionsTableBody = document.getElementById('admin-transactions-table-body');
+            
+            // Dasbor Pedagang
+            const pedagangDashboardTitle = document.querySelector('#pedagang-dashboard h1');
+            const addMenuBtn = document.getElementById('add-menu-btn');
+            const menuListContainer = document.getElementById('menu-list-container');
+            const addMenuForm = document.getElementById('add-menu-form');
+            const menuNameInput = document.getElementById('menu-name');
+            const menuPriceInput = document.getElementById('menu-price');
+            const pedagangPesananBaru = document.getElementById('pedagang-pesanan-baru');
+            const pedagangPendapatanHariIni = document.getElementById('pedagang-pendapatan-hari-ini');
+            const pedagangTransactionsList = document.getElementById('pedagang-transactions-list');
+            const pedagangMenuLaris = document.getElementById('pedagang-menu-laris');
+
+            <!-- Dasbor Siswa -->
+            const siswaWelcomeMessage = document.getElementById('siswa-welcome-message');
+            const siswaSaldoDisplay = document.getElementById('siswa-saldo-display');
+            const siswaMenuContainer = document.getElementById('siswa-menu-container');
+            const noMenuInfo = document.getElementById('no-menu-info');
+            const isiSaldoBtn = document.getElementById('isi-saldo-btn');
+            const isiSaldoForm = document.getElementById('isi-saldo-form');
+            const saldoAmountInput = document.getElementById('saldo-amount');
+            const cartBtn = document.getElementById('cart-btn');
+            const cartCount = document.getElementById('cart-count');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartTotal = document.getElementById('cart-total');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const saldoNotEnough = document.getElementById('saldo-not-enough');
+            const historyBtn = document.getElementById('history-btn');
+            const historyItemsContainer = document.getElementById('history-items-container');
+
+            // Modal Hapus
+            const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+            let menuIdToDelete = null;
+
+            // --- Fungsi Utilitas ---
+            const showScreen = (screenId) => {
+                allScreens.forEach(screen => screen.classList.add('hidden'));
+                document.getElementById(screenId).classList.remove('hidden');
+                window.scrollTo(0, 0);
+            };
+
+            const formatRupiah = (number) => new Intl.NumberFormat('id-ID').format(number);
+            
+            const showToast = (message, type = 'success') => {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.add('show');
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                        setTimeout(() => toast.remove(), 300);
+                    }, 3000);
+                }, 10);
+            };
+            
+             // --- Logika Modal Generic ---
+            const openModal = (modalId) => {
+                const modal = document.getElementById(modalId);
+                const modalContent = modal.querySelector('div[id$="-content"]');
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95', 'opacity-0')
+                    lucide.createIcons();
+                }, 10);
+            };
+
+            const closeModal = (modalId) => {
+                const modal = document.getElementById(modalId);
+                const modalContent = modal.querySelector('div[id$="-content"]');
+                modalContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => modal.classList.add('hidden'), 200);
+            };
+
+            document.querySelectorAll('.close-modal-btn, .cancel-btn').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.modal));
+            });
+
+            // --- Fungsi Render ---
+            const renderPedagangMenu = () => {
+                menuListContainer.innerHTML = '';
+                const menus = menuData[currentUser.username] || [];
+                if (menus.length === 0) {
+                    menuListContainer.innerHTML = `<p class="text-center p-6 text-gray-500">Anda belum menambahkan menu.</p>`;
+                    return;
+                }
+                menus.forEach(menu => {
+                    menuListContainer.insertAdjacentHTML('beforeend', `
+                        <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50" data-id="${menu.id}">
+                            <div><p class="font-semibold">${menu.name}</p><p class="text-sm text-gray-600">Rp ${formatRupiah(menu.price)}</p></div>
+                            <button class="delete-menu-btn text-red-500 hover:text-red-700 p-2 rounded-full hover:bg-red-100"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                        </div>`);
+                });
+                lucide.createIcons();
+            };
+            
+            const renderSiswaMenu = () => {
+                siswaMenuContainer.innerHTML = '';
+                let hasMenu = false;
+                Object.keys(userData).forEach(username => {
+                    const user = userData[username];
+                    if (user.role === 'pedagang') {
+                        const menus = menuData[username] || [];
+                        menus.forEach(menu => {
+                            hasMenu = true;
+                            siswaMenuContainer.insertAdjacentHTML('beforeend', `
+                                <div class="bg-white rounded-xl shadow-lg overflow-hidden group transform hover:-translate-y-2 transition-transform duration-300 flex flex-col">
+                                    <img src="https://placehold.co/400x300/e2e8f0/333333?text=${encodeURIComponent(menu.name)}" alt="${menu.name}" class="w-full h-32 object-cover">
+                                    <div class="p-4 flex flex-col flex-grow">
+                                        <h3 class="font-bold truncate">${menu.name}</h3><p class="text-sm text-gray-500">${user.namaToko}</p>
+                                        <div class="mt-auto pt-4">
+                                            <p class="font-semibold text-lg text-blue-600">Rp ${formatRupiah(menu.price)}</p>
+                                            <div class="flex items-center gap-2 mt-2">
+                                                <input type="number" value="1" min="1" class="w-16 text-center border rounded-md p-2 focus:ring-2 focus:ring-blue-500">
+                                                <button class="add-to-cart-btn bg-blue-500 text-white p-2 rounded-lg group-hover:bg-blue-600 transition flex-grow" data-menu-id="${menu.id}" data-pedagang="${username}"><i data-lucide="plus" class="w-5 h-5 mx-auto"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>`);
+                        });
+                    }
+                });
+                noMenuInfo.classList.toggle('hidden', hasMenu);
+                if (hasMenu) lucide.createIcons();
+            };
+
+            const renderAllDashboards = () => {
+                const today = new Date().toLocaleDateString('id-ID');
+                
+                // Admin Dashboard
+                let pedagangCount = 0, siswaCount = 0, totalPendapatan = 0;
+                const transaksiHariIni = transactions.filter(t => new Date(t.date).toLocaleDateString('id-ID') === today);
+                adminUserTableBody.innerHTML = '';
+                Object.values(userData).forEach(user => {
+                    if (user.role === 'pedagang') pedagangCount++;
+                    if (user.role === 'siswa') siswaCount++;
+                    adminUserTableBody.insertAdjacentHTML('beforeend', `
+                        <tr class="border-b"><td class="p-4">${user.namaToko || user.fullName}</td><td class="p-4 capitalize">${user.role}</td>
+                        <td class="p-4"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">Aktif</span></td>
+                        <td class="p-4">${user.joinDate}</td><td class="p-4"><button class="text-blue-600 hover:underline">Detail</button></td></tr>`);
+                });
+                if(Object.keys(userData).length === 0) adminUserTableBody.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-gray-500">Belum ada pengguna terdaftar.</td></tr>`;
+                adminTotalPedagang.textContent = pedagangCount;
+                adminTotalSiswa.textContent = siswaCount;
+                adminTotalTransaksi.textContent = transaksiHariIni.length;
+                transactions.forEach(t => totalPendapatan += t.total);
+                adminTotalPendapatan.textContent = `Rp ${formatRupiah(totalPendapatan)}`;
+                adminTransactionsTableBody.innerHTML = '';
+                if(transactions.length === 0) adminTransactionsTableBody.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-gray-500">Belum ada transaksi.</td></tr>`;
+                [...transactions].reverse().forEach(t => {
+                    adminTransactionsTableBody.insertAdjacentHTML('beforeend', `
+                        <tr class="border-b"><td class="p-4 font-mono text-xs">${t.id}</td><td class="p-4">${t.siswaFullName}</td>
+                        <td class="p-4">Rp ${formatRupiah(t.total)}</td><td class="p-4">${new Date(t.date).toLocaleString('id-ID')}</td>
+                        <td class="p-4"><button class="text-blue-600 hover:underline" onclick="alert('${t.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}')">Lihat</button></td></tr>`);
+                });
+                
+                // Pedagang Dashboard (jika ada yg login)
+                const pedagangUser = Object.values(userData).find(u => u.username === currentUser?.username && u.role === 'pedagang');
+                if (pedagangUser) {
+                    const mySalesToday = transaksiHariIni.filter(t => t.pedagangUsernames.includes(currentUser.username));
+                    let myRevenueToday = 0;
+                    pedagangTransactionsList.innerHTML = '';
+                    const myTransactions = transactions.filter(t => t.pedagangUsernames.includes(currentUser.username));
+                    if(myTransactions.length === 0) pedagangTransactionsList.innerHTML = `<p class="text-center text-gray-500 py-4">Belum ada penjualan.</p>`;
+                    [...myTransactions].reverse().forEach(t => {
+                        const myItemsInTransaction = t.items.filter(i => i.pedagang === currentUser.username);
+                        myItemsInTransaction.forEach(item => {
+                             const subtotal = item.price * item.quantity;
+                             if (new Date(t.date).toLocaleDateString('id-ID') === today) {
+                                myRevenueToday += subtotal;
+                             }
+                             pedagangTransactionsList.insertAdjacentHTML('beforeend', `
+                                <div class="p-3 border rounded-lg text-sm">
+                                    <div class="flex justify-between">
+                                        <p><span class="font-semibold">${item.quantity}x ${item.name}</span> ke ${t.siswaFullName}</p>
+                                        <p class="font-semibold">Rp ${formatRupiah(subtotal)}</p>
+                                    </div>
+                                    <p class="text-xs text-gray-500">${new Date(t.date).toLocaleString('id-ID')}</p>
+                                </div>`);
+                        });
+                    });
+                    pedagangPesananBaru.textContent = mySalesToday.length;
+                    pedagangPendapatanHariIni.textContent = `Rp ${formatRupiah(myRevenueToday)}`;
+                    
+                    // Update Menu Paling Laris
+                    const myMenus = menuData[currentUser.username] || [];
+                    if (myMenus.length > 0) {
+                        const sortedMenus = [...myMenus].sort((a, b) => b.salesCount - a.salesCount);
+                        if (sortedMenus[0].salesCount > 0) {
+                            pedagangMenuLaris.value = sortedMenus[0].name;
+                        } else {
+                            pedagangMenuLaris.value = "-";
+                        }
+                    } else {
+                        pedagangMenuLaris.value = "-";
+                    }
+                }
+            };
+            
+            const updateSiswaDashboard = () => {
+                 siswaWelcomeMessage.textContent = `Selamat Datang, ${currentUser.fullName}!`;
+                 siswaSaldoDisplay.textContent = `Saldo: Rp ${formatRupiah(currentUser.saldo)}`;
+            };
+
+            const renderSiswaHistory = () => {
+                historyItemsContainer.innerHTML = '';
+                const myHistory = transactions.filter(t => t.siswaUsername === currentUser.username);
+                if (myHistory.length === 0) {
+                     historyItemsContainer.innerHTML = `<p class="text-center text-gray-500 py-8">Anda belum memiliki riwayat pesanan.</p>`;
+                     return;
+                }
+                [...myHistory].reverse().forEach(t => {
+                    const itemsHTML = t.items.map(item => `
+                        <div class="flex justify-between text-sm">
+                           <span>${item.quantity}x ${item.name}</span>
+                           <span>Rp ${formatRupiah(item.price * item.quantity)}</span>
+                        </div>`).join('');
+
+                    historyItemsContainer.insertAdjacentHTML('beforeend', `
+                        <div class="p-4 border rounded-lg">
+                            <div class="flex justify-between items-center mb-2">
+                                <p class="font-semibold text-gray-500 text-xs">ID: ${t.id}</p>
+                                <p class="font-bold text-lg">Rp ${formatRupiah(t.total)}</p>
+                            </div>
+                            <div class="space-y-1 mb-2">${itemsHTML}</div>
+                            <p class="text-xs text-gray-500 text-right">${new Date(t.date).toLocaleString('id-ID')}</p>
+                        </div>`);
+                });
+            };
+
+            // --- Logika Login & Logout ---
+            loginBtn.addEventListener('click', () => {
+                const user = userData[usernameInput.value.trim()];
+                if (user && user.password === passwordInput.value.trim() && user.role === roleSelect.value) {
+                    currentUser = { username: usernameInput.value.trim(), ...user };
+                    if (user.role === 'admin') { renderAllDashboards(); showScreen('admin-dashboard'); } 
+                    else if (user.role === 'pedagang') {
+                        pedagangDashboardTitle.textContent = currentUser.namaToko;
+                        renderPedagangMenu();
+                        renderAllDashboards();
+                        showScreen('pedagang-dashboard');
+                    } else if (user.role === 'siswa') {
+                        cart = []; updateCartView(); updateSiswaDashboard(); renderSiswaMenu(); showScreen('siswa-dashboard');
+                    }
+                } else {
+                    loginError.textContent = 'Username, password, atau peran salah.';
+                    loginError.classList.remove('hidden');
+                }
+            });
+
+            logoutBtns.forEach(btn => btn.addEventListener('click', () => { currentUser = null; cart = []; showScreen('login-screen'); }));
+            
+            // --- Logika Pendaftaran ---
+            goToRegisterBtn.addEventListener('click', (e) => { e.preventDefault(); showScreen('register-screen'); });
+            backToLoginBtn.addEventListener('click', (e) => { e.preventDefault(); showScreen('login-screen'); });
+            registerRoleSelect.addEventListener('change', () => {
+                nisField.classList.toggle('hidden', registerRoleSelect.value !== 'siswa');
+                namaTokoField.classList.toggle('hidden', registerRoleSelect.value !== 'pedagang');
+            });
+            passwordToggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const targetInput = document.getElementById(toggle.dataset.target);
+                    targetInput.type = targetInput.type === 'password' ? 'text' : 'password';
+                    toggle.querySelector('i').setAttribute('data-lucide', targetInput.type === 'password' ? 'eye' : 'eye-off');
+                    lucide.createIcons();
+                });
+            });
+
+            registerBtn.addEventListener('click', () => {
+                const role = registerRoleSelect.value, fullName = registerFullNameInput.value.trim(), username = registerUsernameInput.value.trim(), password = registerPasswordInput.value.trim();
+                const newUser = { password, role, fullName, nis: role === 'siswa' ? registerNisInput.value.trim() : null, namaToko: role === 'pedagang' ? registerNamaTokoInput.value.trim() : null, joinDate: new Date().toLocaleDateString('id-ID'), saldo: role === 'siswa' ? 0 : undefined };
+                // Validasi sederhana (bisa diperbaiki)
+                if(!fullName || !username || !password || (role === 'siswa' && !newUser.nis) || (role === 'pedagang' && !newUser.namaToko)) { alert("Lengkapi semua data!"); return; }
+                if(userData[username]) { alert("Username sudah ada!"); return; }
+                userData[username] = newUser;
+                showToast('Pendaftaran berhasil!');
+                setTimeout(() => showScreen('login-screen'), 1500);
+            });
+
+            // --- Logika Dasbor Pedagang ---
+            addMenuBtn.addEventListener('click', () => openModal('add-menu-modal'));
+            addMenuForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!menuData[currentUser.username]) menuData[currentUser.username] = [];
+                menuData[currentUser.username].push({ id: Date.now(), name: menuNameInput.value.trim(), price: parseInt(menuPriceInput.value.trim()), salesCount: 0 });
+                renderPedagangMenu(); addMenuForm.reset(); closeModal('add-menu-modal');
+            });
+            menuListContainer.addEventListener('click', (e) => {
+                if (e.target.closest('.delete-menu-btn')) {
+                    menuIdToDelete = parseInt(e.target.closest('[data-id]').dataset.id);
+                    openModal('delete-confirm-modal');
+                }
+            });
+            confirmDeleteBtn.addEventListener('click', () => {
+                if (menuIdToDelete) menuData[currentUser.username] = menuData[currentUser.username].filter(menu => menu.id !== menuIdToDelete);
+                renderPedagangMenu(); closeModal('delete-confirm-modal');
+            });
+
+            // --- Logika Dasbor Siswa & Keranjang ---
+            isiSaldoBtn.addEventListener('click', () => openModal('isi-saldo-modal'));
+            historyBtn.addEventListener('click', () => { renderSiswaHistory(); openModal('history-modal'); });
+            isiSaldoForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const amount = parseInt(saldoAmountInput.value);
+                if (isNaN(amount) || amount <= 0) return;
+                currentUser.saldo += amount;
+                userData[currentUser.username].saldo = currentUser.saldo;
+                updateSiswaDashboard(); isiSaldoForm.reset(); closeModal('isi-saldo-modal');
+                showToast(`Saldo berhasil ditambah Rp ${formatRupiah(amount)}`);
+            });
+            
+            cartBtn.addEventListener('click', () => openModal('cart-modal'));
+            
+            const updateCartView = () => {
+                let total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                cartCount.textContent = cart.reduce((total, item) => total + item.quantity, 0);
+                cartItemsContainer.innerHTML = '';
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = `<p class="text-gray-500 text-center py-8">Keranjang Anda kosong.</p>`;
+                } else {
+                    cart.forEach(item => {
+                        cartItemsContainer.insertAdjacentHTML('beforeend', `
+                            <div class="flex justify-between items-center text-sm py-1">
+                                <div><p class="font-semibold">${item.name}</p><p class="text-gray-500">${item.quantity} x Rp ${formatRupiah(item.price)}</p></div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold">Rp ${formatRupiah(item.price * item.quantity)}</span>
+                                    <button class="remove-from-cart-btn text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-100 transition" data-menu-id="${item.id}">
+                                        <i data-lucide="x-circle" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>`);
+                    });
+                    lucide.createIcons();
+                }
+                cartTotal.textContent = `Rp ${formatRupiah(total)}`;
+                checkoutBtn.disabled = cart.length === 0 || total > currentUser.saldo;
+                saldoNotEnough.classList.toggle('hidden', total <= currentUser.saldo);
+            };
+
+            siswaMenuContainer.addEventListener('click', (e) => {
+                const btn = e.target.closest('.add-to-cart-btn');
+                if (!btn) return;
+                const menuId = parseInt(btn.dataset.menuId), pedagangUsername = btn.dataset.pedagang, quantity = parseInt(btn.previousElementSibling.value) || 1;
+                const menu = menuData[pedagangUsername].find(m => m.id === menuId);
+                if (menu) {
+                    const existingCartItem = cart.find(item => item.id === menuId);
+                    if (existingCartItem) existingCartItem.quantity += quantity;
+                    else cart.push({ ...menu, quantity, pedagang: pedagangUsername });
+                    updateCartView();
+                    showToast(`${quantity}x ${menu.name} ditambahkan ke keranjang.`);
+                }
+            });
+
+            cartItemsContainer.addEventListener('click', (e) => {
+                const removeBtn = e.target.closest('.remove-from-cart-btn');
+                if (removeBtn) {
+                    const menuIdToRemove = parseInt(removeBtn.dataset.menuId);
+                    const itemIndex = cart.findIndex(item => item.id === menuIdToRemove);
+                    
+                    if (itemIndex > -1) {
+                        const removedItem = cart.splice(itemIndex, 1)[0];
+                        showToast(`${removedItem.name} dihapus dari keranjang.`, 'error');
+                    }
+                    
+                    updateCartView();
+                }
+            });
+
+            checkoutBtn.addEventListener('click', () => {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                if(currentUser.saldo >= total) {
+                    currentUser.saldo -= total;
+                    userData[currentUser.username].saldo = currentUser.saldo;
+                    
+                    // Update sales count untuk setiap item
+                    cart.forEach(cartItem => {
+                        const pedagangMenus = menuData[cartItem.pedagang];
+                        if (pedagangMenus) {
+                            const menuIndex = pedagangMenus.findIndex(menu => menu.id === cartItem.id);
+                            if (menuIndex > -1) {
+                                pedagangMenus[menuIndex].salesCount += cartItem.quantity;
+                            }
+                        }
+                    });
+
+                    const newTransaction = {
+                        id: 'TRX' + Date.now(),
+                        siswaUsername: currentUser.username,
+                        siswaFullName: currentUser.fullName,
+                        items: [...cart],
+                        total,
+                        date: new Date().toISOString(),
+                        pedagangUsernames: [...new Set(cart.map(item => item.pedagang))]
+                    };
+                    transactions.push(newTransaction);
+                    
+                    cart = [];
+                    updateCartView();
+                    updateSiswaDashboard();
+                    renderAllDashboards(); // Update data untuk admin dan pedagang
+                    closeModal('cart-modal');
+                    showToast('Pembelian Berhasil!');
+                }
+            });
+
+            // --- Inisialisasi ---
+            lucide.createIcons();
+            showScreen('login-screen');
+        });
+    </script>
+</body>
+</html>
+
+
